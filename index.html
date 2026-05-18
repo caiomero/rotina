@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caio">
+<title>Caio · Rotina</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;
+  --bg2:#111118;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.15);
+  --text:#e8e8f0;
+  --muted:#6b6b80;
+  --accent:#7c6fff;
+  --accent2:#ff6b6b;
+  --green:#4ade80;
+  --amber:#fbbf24;
+  --blue:#60a5fa;
+  --pink:#f472b6;
+  --fh:'Syne',sans-serif;
+  --fm:'Space Mono',monospace;
+  --r:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--fh);
+  min-height:100vh;overflow-x:hidden;
+  padding-top:max(env(safe-area-inset-top),14px);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 20px);
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:480px;margin:0 auto;padding:0 15px;}
+
+/* HEADER */
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:13px;border-bottom:1px solid var(--border);margin-bottom:13px;}
+.hdr-l h1{font-size:30px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+.hdr-l h1 em{font-style:normal;color:var(--accent);}
+.hdr-l small{display:block;font-family:var(--fm);font-size:8px;color:var(--muted);margin-top:5px;letter-spacing:.04em;}
+.clock{text-align:right;}
+.clock .t{display:block;font-family:var(--fm);font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1;}
+.clock .d{font-family:var(--fm);font-size:9px;color:var(--muted);}
+
+/* BANNER */
+.banner{background:linear-gradient(135deg,rgba(124,111,255,.12),rgba(255,107,107,.06));border:1px solid var(--border2);border-radius:var(--r);padding:12px 14px;margin-bottom:13px;}
+.banner h2{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--accent);letter-spacing:.1em;margin-bottom:3px;}
+.banner p{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:10px;}
+.reminder{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.reminder input{background:none;border:none;color:var(--text);font-family:var(--fh);font-size:13px;outline:none;width:100%;min-width:0;}
+.reminder input::placeholder{color:var(--muted);}
+
+/* TABS */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:3px;margin-bottom:15px;}
+.tab{padding:10px 2px;border-radius:9px;font-size:10.5px;font-weight:700;cursor:pointer;color:var(--muted);border:none;background:none;font-family:var(--fh);letter-spacing:.01em;touch-action:manipulation;}
+.tab.active{background:var(--accent);color:#fff;}
+.tab:active:not(.active){background:rgba(255,255,255,.05);}
+
+/* SECTIONS */
+.sec{display:none;}
+.sec.on{display:block;animation:up .2s ease;}
+@keyframes up{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SEMANA ── */
+.week-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -15px;padding:0 15px 8px;scroll-snap-type:x mandatory;}
+.week-wrap::-webkit-scrollbar{display:none;}
+.week-row{display:flex;gap:7px;width:max-content;}
+.day{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);width:150px;flex-shrink:0;scroll-snap-align:start;overflow:hidden;}
+.day.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.day-hd{padding:9px 10px;border-bottom:1px solid var(--border);text-align:center;}
+.day-hd .dn{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+.day.now .dn{color:var(--accent);}
+.day-hd .dd{font-family:var(--fm);font-size:20px;font-weight:700;line-height:1.1;margin-top:2px;}
+.day-bd{padding:5px;display:flex;flex-direction:column;gap:3px;}
+.blk{border-radius:5px;padding:5px 7px;font-size:9px;font-weight:600;line-height:1.45;letter-spacing:.01em;}
+.blk .bt{display:block;font-family:var(--fm);font-size:7.5px;opacity:.65;margin-bottom:1px;}
+.blk.work{background:rgba(96,165,250,.14);color:var(--blue);border-left:2px solid var(--blue);}
+.blk.uni{background:rgba(124,111,255,.14);color:var(--accent);border-left:2px solid var(--accent);}
+.blk.gym{background:rgba(74,222,128,.14);color:var(--green);border-left:2px solid var(--green);}
+.blk.study{background:rgba(251,191,36,.14);color:var(--amber);border-left:2px solid var(--amber);}
+.blk.free{background:rgba(255,107,107,.1);color:var(--accent2);border-left:2px solid var(--accent2);}
+.blk.sleep{background:rgba(107,107,128,.12);color:var(--muted);border-left:2px solid var(--muted);}
+.blk.disc{background:rgba(244,114,182,.12);color:var(--pink);border-left:2px solid var(--pink);}
+.subtask{margin-top:2px;padding:2px 5px;background:rgba(0,0,0,.3);border-radius:3px;font-size:7.5px;color:var(--text);border-left:2px solid var(--accent2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.subtask.done{text-decoration:line-through;opacity:.4;border-left-color:var(--green);}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:14px;}
+.lg-i{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+.lg-d{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+
+.tip-row{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.tip{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;}
+.tip h3{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;}
+.tip p{font-size:12px;line-height:1.6;}
+.tip p strong{color:var(--accent);}
+
+/* ── TAREFAS ── */
+.task-form{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.tf-input{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:13px 14px;color:var(--text);font-family:var(--fh);font-size:15px;outline:none;-webkit-appearance:none;appearance:none;}
+.tf-input:focus{border-color:var(--accent);}
+.tf-input::placeholder{color:var(--muted);}
+.tf-row{display:flex;gap:7px;}
+.tf-sel,.tf-date{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:12px 10px;color:var(--text);font-family:var(--fh);font-size:13px;outline:none;-webkit-appearance:none;appearance:none;cursor:pointer;}
+.tf-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:12px 20px;font-family:var(--fh);font-size:15px;font-weight:700;white-space:nowrap;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;appearance:none;}
+.tf-btn:active{opacity:.8;}
+
+.tlist{display:flex;flex-direction:column;gap:7px;}
+.ti{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px;display:flex;align-items:center;gap:10px;}
+.ti.done{opacity:.45;}
+.ti.done .tname{text-decoration:line-through;}
+.chk{width:26px;height:26px;min-width:26px;border-radius:7px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;background:none;cursor:pointer;touch-action:manipulation;}
+.chk.on{background:var(--green);border-color:var(--green);}
+.chk.on::after{content:'✓';font-size:13px;color:#000;font-weight:700;}
+.tname{flex:1;font-size:13px;line-height:1.4;word-break:break-word;min-width:0;}
+.tmeta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
+.ttag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;}
+.tag-fac{background:rgba(124,111,255,.2);color:var(--accent);}
+.tag-pes{background:rgba(74,222,128,.2);color:var(--green);}
+.tag-trab{background:rgba(96,165,250,.2);color:var(--blue);}
+.tdate{font-family:var(--fm);font-size:9px;color:var(--muted);}
+.turg{width:6px;height:6px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+.tdel{background:none;border:none;color:var(--muted);font-size:22px;padding:0 3px;flex-shrink:0;line-height:1;cursor:pointer;touch-action:manipulation;}
+.tdel:active{color:var(--accent2);}
+.empty{text-align:center;padding:48px 16px;color:var(--muted);font-size:13px;line-height:1.7;}
+
+/* ── DISCIPLINAS ── */
+.dlist{display:flex;flex-direction:column;gap:8px;}
+.dc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;}
+.dc h3{font-size:12.5px;font-weight:700;color:var(--pink);margin-bottom:5px;line-height:1.4;}
+.dc p{font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:8px;}
+.dc-days{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;}
+.dday{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;background:rgba(244,114,182,.15);color:var(--pink);}
+.dslot{font-family:var(--fm);font-size:9.5px;color:var(--accent);}
+
+/* ── ACADEMIA ── */
+.gym-intro{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:12px;}
+.gym-intro p{font-size:13px;color:var(--muted);}
+.gym-intro p strong{color:var(--text);}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.gbadge{font-size:10px;font-weight:700;padding:4px 10px;border-radius:6px;}
+.gb-g{background:rgba(74,222,128,.15);color:var(--green);}
+.gb-a{background:rgba(251,191,36,.15);color:var(--amber);}
+.glist{display:flex;flex-direction:column;gap:8px;}
+.gday{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.gday-h{padding:11px 14px;border-bottom:1px solid var(--border);}
+.gday-h h3{font-size:13px;font-weight:700;}
+.gday-b{padding:6px 14px 10px;}
+.ex{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);}
+.ex:last-child{border:none;padding-bottom:0;}
+.ex-n{font-size:13px;font-weight:600;}
+.ex-s{font-family:var(--fm);font-size:10px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <div class="hdr-l">
+    <h1>Caio<em>.</em></h1>
+    <small>// SI · PUC MINAS · 1º PER. · 2026/1</small>
+  </div>
+  <div class="clock">
+    <span class="t" id="ct">--:--</span>
+    <span class="d" id="cd"></span>
+  </div>
+</header>
+
+<div class="banner">
+  <h2>Status de Hoje</h2>
+  <p id="status">Verificando...</p>
+  <div class="reminder">
+    <input type="text" id="rem" placeholder="💬 Lembrete rápido..." oninput="saveRem()">
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="go('rotina',this)">Semana</button>
+  <button class="tab" onclick="go('tarefas',this)">Tarefas</button>
+  <button class="tab" onclick="go('disc',this)">Matérias</button>
+  <button class="tab" onclick="go('gym',this)">Academia</button>
+</div>
+
+<!-- SEMANA -->
+<div class="sec on" id="sec-rotina">
+  <div class="week-wrap">
+    <div class="week-row" id="wrow"></div>
+  </div>
+  <div class="legend">
+    <div class="lg-i"><div class="lg-d" style="background:var(--blue)"></div>Trabalho</div>
+    <div class="lg-i"><div class="lg-d" style="background:var(--accent)"></div>PUC Minas</div>
+    <div class="lg-i"><div class="lg-d" style="background:var(--pink)"></div>Disciplinas</div>
+    <div class="lg-i"><div class="lg-d" style="background:var(--green)"></div>Academia</div>
+    <div class="lg-i"><div class="lg-d" style="background:var(--amber)"></div>Canvas</div>
+    <div class="lg-i"><div class="lg-d" style="background:var(--accent2)"></div>Livre</div>
+    <div class="lg-i"><div class="lg-d" style="background:var(--muted)"></div>Sono</div>
+  </div>
+  <div class="tip-row">
+    <div class="tip"><h3>🌙 Sono</h3><p>Dorme <strong>23h</strong> e acorda <strong>06h</strong> — 7h estáveis nos dias úteis.</p></div>
+    <div class="tip"><h3>📚 Estudo</h3><p>Cada horário livre tem uma <strong>disciplina encaixada</strong>. Fins de semana são mais leves.</p></div>
+  </div>
+</div>
+
+<!-- TAREFAS -->
+<div class="sec" id="sec-tarefas">
+  <div class="task-form">
+    <input type="text" class="tf-input" id="tinput" placeholder="Nome da tarefa...">
+    <div class="tf-row">
+      <select class="tf-sel" id="tcat">
+        <option value="fac">Faculdade</option>
+        <option value="pes">Pessoal</option>
+        <option value="trab">Trabalho</option>
+      </select>
+      <input type="date" class="tf-date" id="tdate">
+      <button class="tf-btn" onclick="addT()">+</button>
+    </div>
+  </div>
+  <div class="tlist" id="tlist"></div>
+</div>
+
+<!-- DISCIPLINAS -->
+<div class="sec" id="sec-disc">
+  <div class="dlist">
+    <div class="dc">
+      <h3>Algoritmos e Técnicas de Programação</h3>
+      <p>Lógica de programação e abstração de dados. Estude nos blocos de seg/ter à tarde.</p>
+      <div class="dc-days"><span class="dday">Seg</span><span class="dday">Ter</span><span class="dday">Qua</span><span class="dday">Qui</span></div>
+      <div class="dslot">19h–22h30 · PUC Campus São Gabriel</div>
+    </div>
+    <div class="dc">
+      <h3>Desenvolvimento Web Front-End</h3>
+      <p>HTML, CSS, JS e responsividade. TI Web incluso — alinhe com a Dupla 5 na sexta ou sábado.</p>
+      <div class="dc-days"><span class="dday">Seg</span><span class="dday">Qua</span><span class="dday">Sex</span></div>
+      <div class="dslot">19h–22h30 · Campus São Gabriel</div>
+    </div>
+    <div class="dc">
+      <h3>Fundamentos de Sistemas de Informação</h3>
+      <p>Eixo 2 — conceitos e processos de SI. Reserve a quinta à tarde para revisão teórica.</p>
+      <div class="dc-days"><span class="dday">Qui</span><span class="dday">Sex</span></div>
+      <div class="dslot">17h30–19h · Estudo em casa</div>
+    </div>
+    <div class="dc">
+      <h3>Algoritmos e Lógica de Programação</h3>
+      <p>Eixo 1 — base de pensamento computacional. Pratique nos blocos de seg e ter.</p>
+      <div class="dc-days"><span class="dday">Seg</span><span class="dday">Ter</span></div>
+      <div class="dslot">17h30–18h50 · Estudo em casa</div>
+    </div>
+    <div class="dc">
+      <h3>Engenharia de Requisitos + Gerência de Projetos</h3>
+      <p>Eixo 3 — requisitos e gestão de escopo. Foco no bloco de sexta antes da PUC.</p>
+      <div class="dc-days"><span class="dday">Sex</span><span class="dday">Dom</span></div>
+      <div class="dslot">18h30–19h · Estudo em casa</div>
+    </div>
+    <div class="dc">
+      <h3>Qualidade de Processos + Metodologias de Extensão</h3>
+      <p>Eixo 7 — qualidade de software e projetos comunitários. Bloco do domingo.</p>
+      <div class="dc-days"><span class="dday">Sáb</span><span class="dday">Dom</span></div>
+      <div class="dslot">10h–12h · Revisão / Estudo</div>
+    </div>
+    <div class="dc">
+      <h3>Trabalho Interdisciplinar: Aplicações Web</h3>
+      <p>Projeto em grupo — Dupla de Trabalho 5. Combine na sexta ou sábado.</p>
+      <div class="dc-days"><span class="dday">Sex</span><span class="dday">Sáb</span></div>
+      <div class="dslot">Combinar com a dupla · Entrega contínua</div>
+    </div>
+    <div class="dc">
+      <h3>Mentoria de Carreira + Introdução à Computação</h3>
+      <p>Desenvolvimento profissional e fundamentos. 30 min no fim de semana já resolve.</p>
+      <div class="dc-days"><span class="dday">Sáb</span><span class="dday">Dom</span></div>
+      <div class="dslot">09h30–10h · Bloco rápido</div>
+    </div>
+  </div>
+</div>
+
+<!-- ACADEMIA -->
+<div class="sec" id="sec-gym">
+  <div class="gym-intro">
+    <p><strong>Push / Pull / Legs (PPL)</strong></p>
+    <div class="badges">
+      <span class="gbadge gb-g">Sáb · PUSH</span>
+      <span class="gbadge gb-g">Dom · PULL</span>
+      <span class="gbadge gb-a">Qua · LEGS</span>
+    </div>
+  </div>
+  <div class="glist">
+    <div class="gday">
+      <div class="gday-h"><h3>Sábado — PUSH 💪</h3></div>
+      <div class="gday-b">
+        <div class="ex"><span class="ex-n">Supino reto</span><span class="ex-s">4×8–10</span></div>
+        <div class="ex"><span class="ex-n">Supino inclinado</span><span class="ex-s">3×10–12</span></div>
+        <div class="ex"><span class="ex-n">Desenvolvimento ombro</span><span class="ex-s">3×10–12</span></div>
+        <div class="ex"><span class="ex-n">Tríceps pulley</span><span class="ex-s">3×12–15</span></div>
+        <div class="ex"><span class="ex-n">Elevação lateral</span><span class="ex-s">3×15</span></div>
+      </div>
+    </div>
+    <div class="gday">
+      <div class="gday-h"><h3>Domingo — PULL 🏋️</h3></div>
+      <div class="gday-b">
+        <div class="ex"><span class="ex-n">Puxada frontal</span><span class="ex-s">4×8–10</span></div>
+        <div class="ex"><span class="ex-n">Remada curvada</span><span class="ex-s">4×8–10</span></div>
+        <div class="ex"><span class="ex-n">Rosca direta</span><span class="ex-s">3×10–12</span></div>
+        <div class="ex"><span class="ex-n">Rosca martelo</span><span class="ex-s">3×12</span></div>
+        <div class="ex"><span class="ex-n">Face pull</span><span class="ex-s">3×15</span></div>
+      </div>
+    </div>
+    <div class="gday">
+      <div class="gday-h"><h3>Quarta — LEGS 🦵</h3></div>
+      <div class="gday-b">
+        <div class="ex"><span class="ex-n">Agachamento livre</span><span class="ex-s">4×8–10</span></div>
+        <div class="ex"><span class="ex-n">Leg press 45°</span><span class="ex-s">4×10–12</span></div>
+        <div class="ex"><span class="ex-n">Cadeira extensora</span><span class="ex-s">3×12</span></div>
+        <div class="ex"><span class="ex-n">Mesa flexora</span><span class="ex-s">3×12</span></div>
+        <div class="ex"><span class="ex-n">Panturrilha</span><span class="ex-s">4×15–20</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function pad(v){return String(v).padStart(2,'0');}
+
+function tick(){
+  const n=new Date();
+  document.getElementById('ct').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
+  const ds=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const ms=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('cd').textContent=ds[n.getDay()]+', '+n.getDate()+' de '+ms[n.getMonth()];
+}
+tick();setInterval(tick,1000);
+
+function go(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('on');
+  btn.classList.add('active');
+}
+
+const SCH={
+  0:{n:'Dom',b:[
+    {t:'sleep',l:'Sono',h:'00h–07h30'},
+    {t:'gym',l:'Academia PULL',h:'08h–09h30'},
+    {t:'disc',l:'Mentoria + Intro Comp.',h:'09h30–10h'},
+    {t:'study',l:'Eng. Req. / Qualidade',h:'10h–12h'},
+    {t:'free',l:'Livre / Descanso',h:'12h–23h'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]},
+  1:{n:'Seg',b:[
+    {t:'sleep',l:'Sono',h:'00h–06h'},
+    {t:'work',l:'Trabalho',h:'07h–17h'},
+    {t:'free',l:'Descanso',h:'17h–17h30'},
+    {t:'disc',l:'Algoritmos + Lógica',h:'17h30–18h50'},
+    {t:'uni',l:'PUC Minas',h:'19h–22h30'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]},
+  2:{n:'Ter',b:[
+    {t:'sleep',l:'Sono',h:'00h–06h'},
+    {t:'work',l:'Trabalho',h:'07h–17h'},
+    {t:'free',l:'Descanso',h:'17h–17h30'},
+    {t:'disc',l:'Algoritmos + Prog.',h:'17h30–19h'},
+    {t:'uni',l:'PUC Minas',h:'19h–22h30'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]},
+  3:{n:'Qua',b:[
+    {t:'sleep',l:'Sono',h:'00h–06h'},
+    {t:'work',l:'Trabalho',h:'07h–17h'},
+    {t:'gym',l:'Academia LEGS',h:'17h30–18h50'},
+    {t:'uni',l:'PUC Minas',h:'19h–22h30'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]},
+  4:{n:'Qui',b:[
+    {t:'sleep',l:'Sono',h:'00h–06h'},
+    {t:'work',l:'Trabalho',h:'07h–17h'},
+    {t:'disc',l:'Fund. Sist. Info.',h:'17h–18h50'},
+    {t:'uni',l:'Prova 1 📝',h:'19h50–22h30'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]},
+  5:{n:'Sex',b:[
+    {t:'sleep',l:'Sono',h:'00h–06h'},
+    {t:'work',l:'Trabalho',h:'07h–17h'},
+    {t:'free',l:'Descanso',h:'17h–18h30'},
+    {t:'disc',l:'Eng. Req. + Ger. Proj.',h:'18h30–19h'},
+    {t:'study',l:'Foco Web / TI Interdisc.',h:'19h–22h'},
+    {t:'free',l:'Livre',h:'22h–23h'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]},
+  6:{n:'Sáb',b:[
+    {t:'sleep',l:'Sono',h:'00h–07h30'},
+    {t:'gym',l:'Academia PUSH',h:'08h–09h30'},
+    {t:'disc',l:'TI Web (dupla) + Qualidade',h:'09h30–11h'},
+    {t:'free',l:'Livre / Descanso',h:'11h–23h'},
+    {t:'sleep',l:'Dormir',h:'23h'}
+  ]}
+};
+
+let tasks=[];
+
+function loadT(){
+  try{tasks=JSON.parse(localStorage.getItem('caio-v3'))||defT();}
+  catch(e){tasks=defT();}
+}
+function saveT(){
+  try{localStorage.setItem('caio-v3',JSON.stringify(tasks));}catch(e){}
+}
+function defT(){
+  return[
+    {id:1,n:'Quiz - Documentação',c:'fac',d:'2026-05-18',ok:false},
+    {id:2,n:'Tarefa 4 - Componentes',c:'fac',d:'2026-05-18',ok:false},
+    {id:3,n:'Planejamento (P1)',c:'fac',d:'2026-05-19',ok:false},
+    {id:4,n:'Planejamento (P2)',c:'fac',d:'2026-05-19',ok:false},
+    {id:5,n:'Atividade Prática',c:'fac',d:'2026-05-22',ok:false},
+    {id:6,n:'ATIVIDADE - Entrega',c:'fac',d:'2026-05-22',ok:false},
+    {id:7,n:'ATIVIDADE - Estruturas',c:'fac',d:'2026-05-24',ok:false},
+    {id:8,n:'Atividade 2 - Projeto',c:'fac',d:'2026-05-24',ok:false},
+    {id:9,n:'ADA 📊 22h30',c:'fac',d:'2026-05-29',ok:false},
+    {id:10,n:'Quiz - Forms / Web',c:'fac',d:'2026-05-31',ok:false}
+  ];
+}
+
+function dstr(d){
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+
+function buildStatus(){
+  const tod=dstr(new Date());
+  const pend=tasks.filter(t=>t.d===tod&&!t.ok);
+  document.getElementById('status').innerHTML=pend.length
+    ?'⚠️ <strong>'+pend.length+' atividade(s)</strong> pendente(s) hoje!'
+    :'✨ Nenhuma entrega pendente hoje!';
+}
+
+function buildWeek(){
+  const row=document.getElementById('wrow');
+  const now=new Date(),td=now.getDay();
+  row.innerHTML='';
+  for(let d=0;d<7;d++){
+    const isNow=(d===td);
+    const dt=new Date(now);
+    dt.setDate(now.getDate()-td+d);
+    const ds=dstr(dt);
+    const dayT=tasks.filter(t=>t.d===ds&&t.c==='fac');
+    const s=SCH[d];
+    const col=document.createElement('div');
+    col.className='day'+(isNow?' now':'');
+    const bh=s.b.map(b=>{
+      let sub='';
+      if(b.t==='study'&&dayT.length){
+        sub=dayT.slice(0,2).map(t=>`<div class="subtask${t.ok?' done':''}">${t.n}</div>`).join('');
+        if(dayT.length>2)sub+=`<div class="subtask">+${dayT.length-2} mais</div>`;
+      }
+      return `<div class="blk ${b.t}"><span class="bt">${b.h}</span>${b.l}${sub}</div>`;
+    }).join('');
+    col.innerHTML=`<div class="day-hd"><div class="dn">${s.n}</div><div class="dd">${dt.getDate()}</div></div><div class="day-bd">${bh}</div>`;
+    row.appendChild(col);
+  }
+  const cols=row.querySelectorAll('.day');
+  if(cols[td]){
+    setTimeout(()=>cols[td].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}),100);
+  }
+  buildStatus();
+}
+
+function renderT(){
+  const list=document.getElementById('tlist');
+  const s=[...tasks].sort((a,b)=>{
+    if(a.ok!==b.ok)return a.ok?1:-1;
+    return new Date(a.d)-new Date(b.d);
+  });
+  if(!s.length){list.innerHTML='<div class="empty">Nenhuma tarefa ainda.<br>Adicione acima ↑</div>';return;}
+  const today=new Date();today.setHours(0,0,0,0);
+  const tl={fac:'tag-fac',pes:'tag-pes',trab:'tag-trab'};
+  const tn={fac:'Faculdade',pes:'Pessoal',trab:'Trabalho'};
+  list.innerHTML=s.map(t=>{
+    const dt=new Date(t.d+'T00:00:00');
+    const diff=Math.ceil((dt-today)/864e5);
+    const urg=!t.ok&&diff<=2;
+    const ds2=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+    return `<div class="ti${t.ok?' done':''}">
+      ${urg?'<div class="turg"></div>':''}
+      <div class="chk${t.ok?' on':''}" onclick="togT(${t.id})"></div>
+      <span class="tname">${t.n}</span>
+      <div class="tmeta">
+        <span class="ttag ${tl[t.c]}">${tn[t.c]}</span>
+        <span class="tdate">${ds2}</span>
+      </div>
+      <button class="tdel" onclick="delT(${t.id})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function addT(){
+  const n=document.getElementById('tinput').value.trim();
+  const c=document.getElementById('tcat').value;
+  const d=document.getElementById('tdate').value;
+  if(!n)return;
+  tasks.push({id:Date.now(),n,c,d:d||dstr(new Date()),ok:false});
+  saveT();renderT();buildWeek();
+  document.getElementById('tinput').value='';
+}
+
+function togT(id){
+  tasks=tasks.map(t=>t.id===id?{...t,ok:!t.ok}:t);
+  saveT();renderT();buildWeek();
+}
+
+function delT(id){
+  if(!confirm('Deletar esta tarefa?'))return;
+  tasks=tasks.filter(t=>t.id!==id);
+  saveT();renderT();buildWeek();
+}
+
+function saveRem(){
+  try{localStorage.setItem('caio-rem',document.getElementById('rem').value);}catch(e){}
+}
+function loadRem(){
+  try{const v=localStorage.getItem('caio-rem');if(v)document.getElementById('rem').value=v;}catch(e){}
+}
+
+document.getElementById('tinput').addEventListener('keydown',e=>{if(e.key==='Enter')addT();});
+
+loadT();buildWeek();renderT();loadRem();
+</script>
+</body>
+</html>
